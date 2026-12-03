@@ -588,6 +588,9 @@ function renderQ() {
   $('#next').onclick = next;
   $('#quit').onclick = () => { if (S.mode !== 'mock' || confirm(tx('模擬試験を中断しますか？', 'Quit the mock exam?'))) { S = null; go('#/'); } };
   window.scrollTo(0, 0);
+  // ブラウザの「戻る」で答え済みの問題に戻ったときは、解答後の表示を復元する
+  const prev = S.answers[S.i];
+  if (prev != null) { if (S.mode !== 'mock') S.answers[S.i] = null; choose(prev); }
 }
 function choose(k) {
   const q = S.qs[S.i];
