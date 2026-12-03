@@ -306,3 +306,4 @@ table.bd td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-w
 @media (max-width:400px){
   .logo-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 }
+.top nav a.langsw{font-weight:700;color:var(--ink);border:1.5px solid var(--line, currentColor);margin-left:4px;padding:6px 10px;align-self:center}
