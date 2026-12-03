@@ -151,7 +151,7 @@ function textOpts(list, correct) {
 
 // 単語と絵が合っているか ✓✗（旧HSK1級の形式。単語ドリルとして残している）
 function genJudge(part, words, h, listen) {
-  const w = words.find(x => x.h === h);
+  const w = words.find(x => x.h === h && x.e) || words.find(x => x.h === h);
   const pics = words.filter(d => d.e);
   const truth = Math.random() < 0.5;
   const shown = truth ? w : pick(pics.filter(d => d.h !== w.h && d.e !== w.e && !(w.g && d.g === w.g)));
