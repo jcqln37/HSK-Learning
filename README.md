@@ -58,14 +58,14 @@ PC・スマホ・タブレットに対応しています。ビルドやサーバ
 問題データ（`js/data.js`・`js/data2.js`）を変更したら、音声を作り直してください。
 
 ```powershell
-pip install edge-tts
+pip install edge-tts quickjs
 ```
 
 ```powershell
 python tools/make_audio.py
 ```
 
-- Python と Node.js が必要です（`tools/extract.js` でデータから読み上げる文を抜き出します）
+- 必要なのは Python だけです（データから読み上げる文を抜き出す処理は、quickjs で `data.js`・`data2.js` を実行して行います）
 - 既存のファイルはスキップし、足りない音声だけを生成します
 - `js/audio-map.js`（文 → ファイルの対応表）は自動生成されるので、手で編集しないでください
 - 音声は速度 -15% で収録しており、アプリの速度設定 0.8 がこの等速にあたります
@@ -85,7 +85,6 @@ js/app.js           画面・出題・採点・音声再生のロジック
 js/audio-map.js     音声ファイルの対応表（自動生成）
 audio/              収録済み音声（MP3）
 tools/make_audio.py 音声生成スクリプト
-tools/extract.js    data.js・data2.js から読み上げる文を抜き出す補助スクリプト
 tools/ogp.html      OGP画像（ogp.png）の元
 favicon.svg         アイコン
 ```
