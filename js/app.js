@@ -450,7 +450,7 @@ function setLevel(lv) {
 }
 
 // 表示言語の切り替え（ヘッダーの EN ／ 日本語）。英中版は ?lang=en のURLにして、検索エンジンにも別ページとして見せる
-const SITE = 'https://jacqueline37.github.io/HSK-Learning/';
+const SITE = 'https://jcqln37.github.io/HSK-Learning/';
 function setLang(l) {
   if (l === LANG) return;
   if (S && !S.done && location.hash === '#/quiz' && S.mode === 'mock' && !confirm(tx('模擬試験を中断して表示言語を切り替えますか？', 'Quit the mock exam and switch the language?'))) return;
