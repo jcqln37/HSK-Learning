@@ -222,11 +222,13 @@ function genQA(part, list, i, listen) {
     explain: exLine(it.q, it.qp, it.qj) + exLine(it.a, it.ap, it.aj),
   };
 }
+// 文の（　）に正解を入れて下線を引く（解説用）
+const fillBlank = (s, a) => esc(s).replace('（　）', `<u>${esc(a)}</u>`);
 // 空欄に入る語を選ぶ  o は '語' か ['語','ピンイン']（同じ字で読みが違う語のため）
 function genFill(part, list, i) {
   const it = list[i];
   const o = it.o.map(x => typeof x === 'string' ? [x, (wordOf(x) || { p: '' }).p] : x);
-  const full = esc(it.s).replace('（　）', `<u>${esc(o[0][0])}</u>`);
+  const full = fillBlank(it.s, o[0][0]);
   return {
     part, key: i, kind: 'text', ak: !!it.ak,
     audio: null,
@@ -265,7 +267,7 @@ function genPart(part, list, i) {
 // 書写：ピンインを見て（　）に入る漢字を選ぶ（2級）  本番も文全体にピンインが付くので、設定に関係なく表示
 function genHanzi(part, list, i) {
   const it = list[i];
-  const full = esc(it.s).replace('（　）', `<u>${esc(it.a)}</u>`);
+  const full = fillBlank(it.s, it.a);
   return {
     part, key: i, kind: 'text', cls: 'four rad', ak: !!it.ak,
     audio: null,
@@ -437,6 +439,12 @@ document.addEventListener('click', e => {
   const ls = e.target.closest('#langsw');
   if (ls) { e.preventDefault(); setLang(EN() ? 'ja' : 'en'); }
 });
+// 模擬試験の途中なら確認する（途中でなければそのまま true）
+const okToLeaveMock = msg => !(S && !S.done && location.hash === '#/quiz' && S.mode === 'mock') || confirm(msg);
+// 級・言語を切り替えた後の画面：出題中ならホームへ戻り、それ以外は描き直す
+function refreshAfterSwitch() {
+  if (location.hash === '#/quiz') { S = null; go('#/'); } else route();
+}
 // 級の切り替え（ヘッダー）
 function syncLevel() {
   document.querySelectorAll('[data-lv]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.lv === settings.level)));
@@ -444,20 +452,20 @@ function syncLevel() {
 }
 function setLevel(lv) {
   if (lv === settings.level || !LEVELS[lv]) return;
-  if (S && !S.done && location.hash === '#/quiz' && S.mode === 'mock' && !confirm(tx('模擬試験を中断して級を切り替えますか？', 'Quit the mock exam and switch levels?'))) return;
+  if (!okToLeaveMock(tx('模擬試験を中断して級を切り替えますか？', 'Quit the mock exam and switch levels?'))) return;
   settings.level = lv; saveSettings();
-  if (location.hash === '#/quiz') { S = null; go('#/'); } else route();
+  refreshAfterSwitch();
 }
 
 // 表示言語の切り替え（ヘッダーの EN ／ 日本語）。英中版は ?lang=en のURLにして、検索エンジンにも別ページとして見せる
 const SITE = 'https://jcqln37.github.io/HSK-Learning/';
 function setLang(l) {
   if (l === LANG) return;
-  if (S && !S.done && location.hash === '#/quiz' && S.mode === 'mock' && !confirm(tx('模擬試験を中断して表示言語を切り替えますか？', 'Quit the mock exam and switch the language?'))) return;
+  if (!okToLeaveMock(tx('模擬試験を中断して表示言語を切り替えますか？', 'Quit the mock exam and switch the language?'))) return;
   LANG = l; LS.set('hsk_lang', l);
   history.replaceState(null, '', (l === 'en' ? '?lang=en' : location.pathname) + location.hash);
   applyLang();
-  if (location.hash === '#/quiz') { S = null; go('#/'); } else route();
+  refreshAfterSwitch();
 }
 function applyLang() {
   const en = EN(), meta = (sel, v) => { const m = document.querySelector(sel); if (m) m.setAttribute('content', v); };
